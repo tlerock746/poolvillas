@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คำนวนยอดโอน</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #09090b;
+            --surface: #18181b;
+            --surface-2: #1f1f23;
+            --surface-3: #27272a;
+            --border: #27272a;
+            --border-subtle: #1e1e22;
+            --text: #fafafa;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
+            --accent: #a78bfa;
+            --accent-dim: rgba(167, 139, 250, 0.08);
+            --green: #34d399;
+            --green-dim: rgba(52, 211, 153, 0.08);
+            --red: #f87171;
+            --red-dim: rgba(248, 113, 113, 0.08);
+            --blue: #60a5fa;
+            --orange: #fb923c;
+            --orange-dim: rgba(251, 146, 60, 0.08);
+            --radius: 14px;
+            --radius-sm: 10px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans Thai', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 40px 20px 60px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 520px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .header-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--accent-dim);
+            border: 1px solid rgba(167, 139, 250, 0.12);
+            border-radius: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            margin-bottom: 14px;
+        }
+
+        .header h1 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .header p {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 4px;
+            margin-bottom: 16px;
+            gap: 4px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px 8px;
+            border: none;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            color: var(--text-muted);
+            font-family: 'Noto Sans Thai', 'Inter', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-secondary);
+        }
+
+        .tab-btn.active {
+            background: var(--surface-3);
+            color: var(--text);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        .tab-icon {
+            font-size: 0.9rem;
+        }
+
+        /* Panel */
+        .panel {
+            display: none;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        /* Card */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .card-header {
+            padding: 14px 20px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-header-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .dot-purple {
+            background: var(--accent);
+            opacity: 0.7;
+        }
+
+        .dot-green {
+            background: var(--green);
+            opacity: 0.7;
+        }
+
+        .dot-orange {
+            background: var(--orange);
+            opacity: 0.7;
+        }
+
+        .card-header span {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+        }
+
+        .card-body {
+            padding: 16px 20px 20px;
+        }
+
+        /* Fields */
+        .field {
+            margin-bottom: 12px;
+        }
+
+        .field:last-child {
+            margin-bottom: 0;
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.76rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 11px 14px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text);
+            font-family: 'Inter', 'Noto Sans Thai', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 500;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .field input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-dim);
+        }
+
+        .field input:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+
+        .grid-2 .field,
+        .grid-3 .field {
+            margin-bottom: 0;
+        }
+
+        .suffix {
+            position: relative;
+        }
+
+        .suffix input {
+            padding-right: 36px;
+        }
+
+        .suffix::after {
+            content: attr(data-suffix);
+            position: absolute;
+            right: 14px;
+            bottom: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .suffix.disabled::after {
+            opacity: 0.3;
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--border-subtle);
+        }
+
+        /* Toggle switch */
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0;
+        }
+
+        .toggle-label {
+            font-size: 0.82rem;
+            font-weight: 400;
+            color: var(--text-secondary);
+        }
+
+        .toggle {
+            position: relative;
+            width: 42px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-track {
+            position: absolute;
+            inset: 0;
+            background: var(--surface-3);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.25s ease;
+            border: 1px solid var(--border);
+        }
+
+        .toggle-track::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 16px;
+            height: 16px;
+            background: var(--text-muted);
+            border-radius: 50%;
+            transition: all 0.25s ease;
+        }
+
+        .toggle input:checked+.toggle-track {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .toggle input:checked+.toggle-track::after {
+            left: 21px;
+            background: #fff;
+        }
+
+        /* Steps */
+        .step-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--border-subtle);
+            transition: background 0.15s ease;
+        }
+
+        .step-item:last-child {
+            border-bottom: none;
+        }
+
+        .step-item:hover {
+            background: rgba(255, 255, 255, 0.015);
+        }
+
+        .step-item.disabled {
+            opacity: 0.25;
+            pointer-events: none;
+        }
+
+        .step-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .step-num {
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            background: var(--surface-3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .step-label {
+            font-size: 0.8rem;
+            font-weight: 400;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .step-val {
+            font-family: 'Inter', monospace;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text);
+            white-space: nowrap;
+            margin-left: 12px;
+            letter-spacing: -0.01em;
+        }
+
+        .step-val.deduct {
+            color: var(--red);
+        }
+
+        .step-val.positive {
+            color: var(--green);
+        }
+
+        /* Result card */
+        .result-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 26px 24px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0.5;
+        }
+
+        .result-card.green-accent::before {
+            background: linear-gradient(90deg, transparent, var(--green), transparent);
+        }
+
+        .result-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 14px;
+        }
+
+        .badge-green {
+            background: var(--green-dim);
+            border: 1px solid rgba(52, 211, 153, 0.12);
+            color: var(--green);
+        }
+
+        .badge-orange {
+            background: var(--orange-dim);
+            border: 1px solid rgba(251, 146, 60, 0.12);
+            color: var(--orange);
+        }
+
+        .result-badge::before {
+            content: '';
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+
+        .badge-green::before {
+            background: var(--green);
+        }
+
+        .badge-orange::before {
+            background: var(--orange);
+        }
+
+        @keyframes pulse-dot {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        .result-amount {
+            font-family: 'Inter', sans-serif;
+            font-size: 2.6rem;
+            font-weight: 800;
+            color: var(--text);
+            letter-spacing: -0.04em;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .result-amount span {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-left: 4px;
+            letter-spacing: 0;
+        }
+
+        .result-sub {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        .result-sub strong {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Info toggle */
+        .info-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .info-toggle {
+            width: 100%;
+            padding: 13px 20px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-family: 'Noto Sans Thai', 'Inter', sans-serif;
+            font-size: 0.76rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: color 0.2s;
+        }
+
+        .info-toggle:hover {
+            color: var(--text-secondary);
+        }
+
+        .info-toggle svg {
+            width: 16px;
+            height: 16px;
+            transition: transform 0.3s ease;
+        }
+
+        .info-toggle.open svg {
+            transform: rotate(180deg);
+        }
+
+        .info-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s ease;
+        }
+
+        .info-content.show {
+            max-height: 500px;
+        }
+
+        .info-inner {
+            padding: 0 20px 16px;
+        }
+
+        .info-step {
+            padding: 6px 0;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            line-height: 1.7;
+            display: flex;
+            gap: 10px;
+        }
+
+        .info-step-num {
+            font-weight: 700;
+            color: var(--accent);
+            flex-shrink: 0;
+            width: 14px;
+        }
+
+        .info-step em {
+            font-style: normal;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        @media (max-width: 500px) {
+            body {
+                padding: 24px 16px 40px;
+            }
+
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .result-amount {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-icon">📐</div>
+            <h1>เครื่องคำนวนยอด</h1>
+            <p>คำนวนยอดบวกเกิน & ยอดหลังหักค่าใช้จ่าย</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('forward')">
+                <span class="tab-icon">📈</span> คำนวนยอดโอน
+            </button>
+            <button class="tab-btn" onclick="switchTab('reverse')">
+                <span class="tab-icon">📉</span> คำนวนยอดหลังหัก
+            </button>
+        </div>
+
+        <!-- ===================== TAB 1: FORWARD ===================== -->
+        <div class="panel active" id="panel-forward">
+            <!-- Inputs -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-header-left">
+                        <div class="card-header-dot dot-purple"></div>
+                        <span>ข้อมูลเบื้องต้น</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="grid-2">
+                        <div class="field suffix" data-suffix="฿">
+                            <label>ค่าบ้าน</label>
+                            <input type="number" id="f_house" value="11900" placeholder="0" oninput="calcForward()">
+                        </div>
+                        <div class="field suffix" data-suffix="฿">
+                            <label>เงินทอนที่ลูกค้าต้องการ</label>
+                            <input type="number" id="f_cashback" value="15000" placeholder="0" oninput="calcForward()">
+                        </div>
+                    </div>
+                </div>
+                <div class="divider"></div>
+                <div class="card-body">
+                    <div class="grid-3">
+                        <div class="field suffix" data-suffix="%">
+                            <label>หัก ณ ที่จ่าย</label>
+                            <input type="number" id="f_tax" value="3" step="0.1" oninput="calcForward()">
+                        </div>
+                        <div class="field suffix" data-suffix="%" id="f_card_wrap">
+                            <label>ค่ารูดบัตร</label>
+                            <input type="number" id="f_card" value="5" step="0.1" oninput="calcForward()">
+                        </div>
+                        <div class="field suffix" data-suffix="%">
+                            <label>VAT</label>
+                            <input type="number" id="f_vat" value="7" step="0.1" oninput="calcForward()">
+                        </div>
+                    </div>
+                </div>
+                <div class="divider"></div>
+                <div class="card-body">
+                    <div class="toggle-row">
+                        <span class="toggle-label">💳 รูดบัตร</span>
+                        <label class="toggle">
+                            <input type="checkbox" id="f_useCard" checked
+                                onchange="toggleCard('forward'); calcForward()">
+                            <div class="toggle-track"></div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Steps -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-header-left">
+                        <div class="card-header-dot dot-green"></div>
+                        <span>ขั้นตอนการคำนวน</span>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-left">
+                        <div class="step-num">1</div>
+                        <span class="step-label">Gross Up เงินทอน (บวกภาษีกลับ)</span>
+                    </div>
+                    <span class="step-val" id="f_s1">0</span>
+                </div>
+                <div class="step-item">
+                    <div class="step-left">
+                        <div class="step-num">2</div>
+                        <span class="step-label">รวมค่าบ้าน + เงินทอน</span>
+                    </div>
+                    <span class="step-val" id="f_s2">0</span>
+                </div>
+                <div class="step-item" id="f_step3">
+                    <div class="step-left">
+                        <div class="step-num">3</div>
+                        <span class="step-label">Gross Up ค่ารูดบัตร</span>
+                    </div>
+                    <span class="step-val" id="f_s3">0</span>
+                </div>
+                <div class="step-item">
+                    <div class="step-left">
+                        <div class="step-num">4</div>
+                        <span class="step-label">รวม VAT</span>
+                    </div>
+                    <span class="step-val" id="f_s4">0</span>
+                </div>
+            </div>
+
+            <!-- Result -->
+            <div class="result-card">
+                <div class="result-badge badge-green">ยอดที่ต้องโอน</div>
+                <div class="result-amount" id="f_total">0<span>บาท</span></div>
+                <div class="result-sub">ยอดก่อนปัด <strong id="f_exact">0</strong> บาท</div>
+            </div>
+
+            <!-- Info -->
+            <div class="info-card">
+                <button class="info-toggle" onclick="toggleInfo(this)">
+                    <span>💡 วิธีคิดง่ายๆ</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9" />
+                    </svg>
+                </button>
+                <div class="info-content">
+                    <div class="info-inner">
+                        <div class="info-step"><span class="info-step-num">1</span><span>เงินทอน ÷ (1 − ภาษี%) →
+                                ให้หลังหักภาษีแล้ว<em>เหลือพอดี</em></span></div>
+                        <div class="info-step"><span class="info-step-num">2</span><span>เอาค่าบ้าน <em>บวก</em>
+                                เงินทอนที่ Gross Up แล้ว</span></div>
+                        <div class="info-step"><span class="info-step-num">3</span><span>ผลรวม ÷ (1 − ค่ารูดบัตร%) →
+                                ให้หลังหักค่ารูดแล้ว<em>เหลือพอดี</em> (ถ้ารูดบัตร)</span></div>
+                        <div class="info-step"><span class="info-step-num">4</span><span>ผลลัพธ์ × (1 + VAT%) → <em>บวก
+                                    VAT</em> เข้าไป</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== TAB 2: REVERSE ===================== -->
+        <div class="panel" id="panel-reverse">
+            <!-- Inputs -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-header-left">
+                        <div class="card-header-dot dot-orange"></div>
+                        <span>ข้อมูลเบื้องต้น</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="field suffix" data-suffix="฿">
+                        <label>ยอดรวม (ค่าบ้านจริง + กำไรลูกค้า)</label>
+                        <input type="number" id="r_total" value="30821" placeholder="0" oninput="calcReverse()">
+                    </div>
+                </div>
+                <div class="divider"></div>
+                <div class="card-body">
+                    <div class="grid-3">
+                        <div class="field suffix" data-suffix="%">
+                            <label>VAT</label>
+                            <input type="number" id="r_vat" value="7" step="0.1" oninput="calcReverse()">
+                        </div>
+                        <div class="field suffix" data-suffix="%" id="r_card_wrap">
+                            <label>ค่ารูดบัตร</label>
+                            <input type="number" id="r_card" value="5" step="0.1" oninput="calcReverse()">
+                        </div>
+                        <div class="field suffix" data-suffix="%">
+                            <label>หัก ณ ที่จ่าย</label>
+                            <input type="number" id="r_tax" value="3" step="0.1" oninput="calcReverse()">
+                        </div>
+                    </div>
+                </div>
+                <div class="divider"></div>
+                <div class="card-body">
+                    <div class="toggle-row">
+                        <span class="toggle-label">💳 รูดบัตร</span>
+                        <label class="toggle">
+                            <input type="checkbox" id="r_useCard" checked
+                                onchange="toggleCard('reverse'); calcReverse()">
+                            <div class="toggle-track"></div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Steps -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-header-left">
+                        <div class="card-header-dot dot-orange"></div>
+                        <span>รายละเอียดการหัก</span>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-left">
+                        <div class="step-num">1</div>
+                        <span class="step-label">หัก VAT</span>
+                    </div>
+                    <span class="step-val deduct" id="r_s1">-0</span>
+                </div>
+                <div class="step-item">
+                    <div class="step-left">
+                        <div class="step-num">2</div>
+                        <span class="step-label">ยอดก่อน VAT</span>
+                    </div>
+                    <span class="step-val" id="r_s2">0</span>
+                </div>
+                <div class="step-item" id="r_step3">
+                    <div class="step-left">
+                        <div class="step-num">3</div>
+                        <span class="step-label">หักค่ารูดบัตร</span>
+                    </div>
+                    <span class="step-val deduct" id="r_s3">-0</span>
+                </div>
+                <div class="step-item">
+                    <div class="step-left">
+                        <div class="step-num">4</div>
+                        <span class="step-label">หัก ณ ที่จ่าย</span>
+                    </div>
+                    <span class="step-val deduct" id="r_s4">-0</span>
+                </div>
+            </div>
+
+            <!-- Result -->
+            <div class="result-card green-accent">
+                <div class="result-badge badge-orange">ยอดสุทธิหลังหัก</div>
+                <div class="result-amount" id="r_result">0<span>บาท</span></div>
+                <div class="result-sub">จากยอดรวม <strong id="r_from">0</strong> บาท</div>
+            </div>
+
+            <!-- Info -->
+            <div class="info-card">
+                <button class="info-toggle" onclick="toggleInfo(this)">
+                    <span>💡 วิธีคิดง่ายๆ</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9" />
+                    </svg>
+                </button>
+                <div class="info-content">
+                    <div class="info-inner">
+                        <div class="info-step"><span class="info-step-num">1</span><span>ยอดรวม ÷ (1 + VAT%) → <em>แยก
+                                    VAT ออก</em></span></div>
+                        <div class="info-step"><span class="info-step-num">2</span><span>ได้ยอดก่อน VAT</span></div>
+                        <div class="info-step"><span class="info-step-num">3</span><span>ยอดก่อน VAT × ค่ารูดบัตร% →
+                                <em>หักค่ารูดบัตร</em> (ถ้ารูดบัตร)</span></div>
+                        <div class="info-step"><span class="info-step-num">4</span><span>ยอดก่อน VAT × หัก ณ ที่จ่าย% →
+                                <em>หักภาษี</em></span></div>
+                        <div class="info-step"><span class="info-step-num">✓</span><span>ยอดก่อน VAT − ค่ารูดบัตร − ภาษี
+                                = <em>ยอดสุทธิ</em></span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const fmt = n => n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        /* === Tab Switching === */
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach((b, i) => {
+                b.classList.toggle('active', (tab === 'forward' && i === 0) || (tab === 'reverse' && i === 1));
+            });
+            document.getElementById('panel-forward').classList.toggle('active', tab === 'forward');
+            document.getElementById('panel-reverse').classList.toggle('active', tab === 'reverse');
+        }
+
+        /* === Card Toggle === */
+        function toggleCard(mode) {
+            if (mode === 'forward') {
+                const on = document.getElementById('f_useCard').checked;
+                document.getElementById('f_card').disabled = !on;
+                document.getElementById('f_card_wrap').classList.toggle('disabled', !on);
+                document.getElementById('f_step3').classList.toggle('disabled', !on);
+            } else {
+                const on = document.getElementById('r_useCard').checked;
+                document.getElementById('r_card').disabled = !on;
+                document.getElementById('r_card_wrap').classList.toggle('disabled', !on);
+                document.getElementById('r_step3').classList.toggle('disabled', !on);
+            }
+        }
+
+        /* === Forward Calculation (ยอดที่ต้องโอน) === */
+        function calcForward() {
+            const h = +document.getElementById('f_house').value || 0;
+            const c = +document.getElementById('f_cashback').value || 0;
+            const t = (+document.getElementById('f_tax').value || 0) / 100;
+            const f = document.getElementById('f_useCard').checked ? (+document.getElementById('f_card').value || 0) / 100 : 0;
+            const v = (+document.getElementById('f_vat').value || 0) / 100;
+
+            const s1 = c / (1 - t);           // gross up cashback
+            const s2 = h + s1;                 // + house cost
+            const s3 = f > 0 ? s2 / (1 - f) : s2;  // gross up card fee
+            const s4 = s3 * (1 + v);           // + VAT
+            const r = Math.ceil(s4);
+
+            document.getElementById('f_s1').textContent = fmt(s1);
+            document.getElementById('f_s2').textContent = fmt(s2);
+            document.getElementById('f_s3').textContent = fmt(s3);
+            document.getElementById('f_s4').textContent = fmt(s4);
+            document.getElementById('f_total').innerHTML = r.toLocaleString('th-TH') + '<span>บาท</span>';
+            document.getElementById('f_exact').textContent = fmt(s4);
+        }
+
+        /* === Reverse Calculation (ยอดหลังหัก) === */
+        function calcReverse() {
+            const total = +document.getElementById('r_total').value || 0;
+            const v = (+document.getElementById('r_vat').value || 0) / 100;
+            const f = document.getElementById('r_useCard').checked ? (+document.getElementById('r_card').value || 0) / 100 : 0;
+            const t = (+document.getElementById('r_tax').value || 0) / 100;
+
+            // 1. แยก VAT: ยอดก่อน VAT = total / (1 + v)
+            const preVat = total / (1 + v);
+            const vatAmount = total - preVat;
+
+            // 2. ค่ารูดบัตร = preVat × f
+            const cardAmount = preVat * f;
+
+            // 3. หัก ณ ที่จ่าย = preVat × t
+            const taxAmount = preVat * t;
+
+            // 4. ยอดสุทธิ
+            const net = preVat - cardAmount - taxAmount;
+            const rounded = Math.floor(net);
+
+            document.getElementById('r_s1').textContent = '−' + fmt(vatAmount);
+            document.getElementById('r_s2').textContent = fmt(preVat);
+            document.getElementById('r_s3').textContent = '−' + fmt(cardAmount);
+            document.getElementById('r_s4').textContent = '−' + fmt(taxAmount);
+            document.getElementById('r_result').innerHTML = rounded.toLocaleString('th-TH') + '<span>บาท</span>';
+            document.getElementById('r_from').textContent = total.toLocaleString('th-TH');
+        }
+
+        /* === Info Toggle === */
+        function toggleInfo(btn) {
+            btn.classList.toggle('open');
+            btn.nextElementSibling.classList.toggle('show');
+        }
+
+        /* Init */
+        calcForward();
+        calcReverse();
+    </script>
+</body>
+
+</html>
